@@ -1,60 +1,53 @@
-import './style.css'
-import heroImg from './assets/hero.png'
-import typescriptLogo from './assets/typescript.svg'
-import viteLogo from './assets/vite.svg'
-import { setupCounter } from './counter.ts'
+import './style.css';
 
-document.querySelector<HTMLDivElement>('#app')!.innerHTML = `
-<section id="center">
-  <div class="hero">
-    <img src="${heroImg}" class="base" width="170" height="179">
-    <img src="${typescriptLogo}" class="framework" alt="TypeScript logo"/>
-    <img src="${viteLogo}" class="vite" alt="Vite logo" />
-  </div>
-  <div>
-    <h1>Get started</h1>
-    <p>Edit <code>src/main.ts</code> and save to test <code>HMR</code></p>
-  </div>
-  <button id="counter" type="button" class="counter"></button>
-</section>
+// Union type untuk status mahasiswa (Tugas 02)
+type StatusMahasiswa = 'aktif' | 'cuti' | 'lulus' | 'non-aktif';
 
-<div class="ticks"></div>
+// Interface data mahasiswa (Tugas 02)
+interface Mahasiswa {
+  nim: string;
+  nama: string;
+  jurusan: string;
+  status: StatusMahasiswa;
+}
 
-<section id="next-steps">
-  <div id="docs">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#documentation-icon"></use></svg>
-    <h2>Documentation</h2>
-    <p>Your questions, answered</p>
-    <ul>
-      <li>
-        <a href="https://vite.dev/" target="_blank">
-          <img class="logo" src="${viteLogo}" alt="" />
-          Explore Vite
-        </a>
-      </li>
-      <li>
-        <a href="https://www.typescriptlang.org" target="_blank">
-          <img class="button-icon" src="${typescriptLogo}" alt="">
-          Learn more
-        </a>
-      </li>
-    </ul>
-  </div>
-  <div id="social">
-    <svg class="icon" role="presentation" aria-hidden="true"><use href="/icons.svg#social-icon"></use></svg>
-    <h2>Connect with us</h2>
-    <p>Join the Vite community</p>
-    <ul>
-      <li><a href="https://github.com/vitejs/vite" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#github-icon"></use></svg>GitHub</a></li>
-      <li><a href="https://chat.vite.dev/" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#discord-icon"></use></svg>Discord</a></li>
-      <li><a href="https://x.com/vite_js" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#x-icon"></use></svg>X.com</a></li>
-      <li><a href="https://bsky.app/profile/vite.dev" target="_blank"><svg class="button-icon" role="presentation" aria-hidden="true"><use href="/icons.svg#bluesky-icon"></use></svg>Bluesky</a></li>
-    </ul>
-  </div>
-</section>
+// Fungsi generic sederhana untuk memfilter data array (Tugas 03)
+function filterData<T>(items: T[], kriteria: (item: T) => boolean): T[] {
+  return items.filter(kriteria);
+}
 
-<div class="ticks"></div>
-<section id="spacer"></section>
-`
+// Data mahasiswa
+const daftarMahasiswa: Mahasiswa[] = [
+  { nim: '1247050009', nama: 'Rasky Athoillah Sudiyana Putra', jurusan: 'Teknik Informatika', status: 'aktif' },
+  { nim: '1247050015', nama: 'Siti Aminah', jurusan: 'Teknik Informatika', status: 'cuti' },
+  { nim: '1247050022', nama: 'Andi Pratama', jurusan: 'Sistem Informasi', status: 'aktif' },
+  { nim: '1247050030', nama: 'Rina Marlina', jurusan: 'Teknik Informatika', status: 'lulus' },
+];
 
-setupCounter(document.querySelector<HTMLButtonElement>('#counter')!)
+// Pemanggilan fungsi generic
+const mahasiswaAktif = filterData<Mahasiswa>(
+  daftarMahasiswa,
+  (mhs) => mhs.status === 'aktif'
+);
+
+// Mengambil nilai VITE_APP_NAME dari file .env (Tugas 04)
+const appName: string = import.meta.env.VITE_APP_NAME || 'Portal Data Mahasiswa';
+
+// Render tampilan ke halaman web
+const app = document.querySelector<HTMLDivElement>('#app');
+if (app) {
+  app.innerHTML = `
+    <div style="font-family: system-ui, sans-serif; max-width: 640px; margin: 2rem auto; text-align: left;">
+      <h1>${appName}</h1>
+      <h2>Daftar Mahasiswa Aktif (${mahasiswaAktif.length})</h2>
+      <ul>
+        ${mahasiswaAktif
+          .map(
+            (mhs) =>
+              `<li><strong>${mhs.nama}</strong> (${mhs.nim}) — ${mhs.jurusan} [<em>${mhs.status}</em>]</li>`
+          )
+          .join('')}
+      </ul>
+    </div>
+  `;
+}
